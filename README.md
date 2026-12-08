@@ -1,96 +1,65 @@
 # PlotDigitizer
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
-![React](https://img.shields.io/badge/React-18-61dafb.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6.svg)
-![Electron](https://img.shields.io/badge/Electron-27-47848f.svg)
+**From scientific figures to structured datasets.**
 
-PlotDigitizer 是一个从图表图片和 PDF 中提取数值数据的桌面工具，适用于论文曲线、散点图、谱图和实验图表的数据数字化。
+Recover numerical data from plots in images and multi-page PDFs. Each exported row retains its page, plot, series, axis settings, and quality flags. Source figures are processed on your device.
 
-## 功能
+[**Try online**](https://yueqiandesedianzi.github.io/plot-digitizer/) · [Windows download](https://github.com/YueQiandesedianzi/plot-digitizer/releases/latest) · [Quick start](#try-a-synthetic-spectrum) · [简体中文](README.zh-CN.md)
 
-- 事务式导入 PNG、JPEG、WebP、GIF、BMP 图片及多页 PDF；失败时不破坏当前项目。
-- 每个 PDF 页面可建立多个独立图/坐标组，并分别校准线性或对数坐标轴。
-- 支持离散单点采集、曲线控制点采集以及线性/三次样条插值。
-- 支持坐标轴辅助识别、基于种子点颜色的曲线候选点自动追踪。
-- 支持放大镜、局部框选放大、采集点显隐和曲线管理。
-- 支持按图截图，并统一汇总多页、多图、多曲线数据。
-- 支持每页独立的 50 步撤销/恢复，以及 `Ctrl+Z` / `Ctrl+Shift+Z`。
-- 支持自包含 `.plotdigitizer` 项目文件、SHA-256 校验和 IndexedDB 自动恢复。
-- 默认导出 v2.1 长表 CSV/XLSX；XLSX 固定包含 `Data`、`Plots`、`Project` 三个 sheet。
-- ZIP 固定包含 canonical CSV/XLSX、逐图 XLSX、截图、PPT 摘要和 manifest。
+## Try a synthetic spectrum
 
-## 安装
+![PlotDigitizer previewing a color-assisted trace on a synthetic absorption spectrum](docs/images/synthetic-spectrum-workbench.png)
 
-Windows 用户可在 GitHub 仓库的 **Releases** 页面下载对应版本安装包。
+In the browser app, choose **查看采集结果** (View digitized result) to inspect the finished project, or **加载合成示例** (Load synthetic example) to calibrate and trace the figure yourself. The example exports 500 interpolated values that you can compare with the analytical reference. [Guided walkthrough in Chinese](QUICKSTART.md#合成吸收光谱示例)
 
-当前安装包未进行商业代码签名。Windows SmartScreen 如显示未知发布者，请先核对 Release 页面提供的 SHA-256，再决定是否运行。
+[Source figure](public/examples/synthetic-spectrum.png) · [Saved project](public/examples/synthetic-spectrum.plotdigitizer) · [Digitized CSV](public/examples/synthetic-spectrum-extracted.csv) · [Reference CSV](public/examples/synthetic-spectrum-reference.csv)
 
-## 基本流程
+## Get PlotDigitizer
 
-1. 导入图片或 PDF。
-2. 框选图区并调整 X1/X2、Y1/Y2 校准线，输入真实坐标值和轴标题。
-3. 新建图/坐标组，选择单点采集或曲线采集。
-4. 双击图像采集数据；曲线模式可调整插值方式、输出点数或执行自动追踪。
-5. 保存 `.plotdigitizer` 项目；若异常退出，下一次启动可选择恢复本地快照。
-6. 为图保存截图，在导出确认中选择页面、图、曲线和单点名称。
-7. 导出 v2.1 CSV/XLSX，或生成包含 canonical 数据、逐图工作簿、截图和 PPT 摘要的 ZIP。
+**Windows 10/11 x64.** Download the installer and its SHA-256 checksum from GitHub Releases. The installer is unsigned and Windows SmartScreen may show an unknown publisher message. This README describes the current source checkout. Check the release notes for the installer’s feature set. [Latest Windows release](https://github.com/YueQiandesedianzi/plot-digitizer/releases/latest)
 
-校准跨度小于 2 px、端点值相同、对数真实数非正或自定义公式非法/非单调时，采点和导出会被阻止。框外采点允许外推，但会标记为 `outside-calibration`。
-
-`legacy-v2.0` 导出仅用于一个版本周期内的兼容迁移，已弃用，并计划在后续版本移除。选择 legacy 打包时，legacy 文件会附加到 ZIP，不会替代 canonical v2.1 数据。
-
-## 本地开发
-
-环境要求：Node.js 22.x、npm 10 或更高版本。
+**Browser from source.** Requires Node.js 22.x and npm 10 or later. Open the local URL printed by Vite. The interface uses Simplified Chinese.
 
 ```bash
+git clone https://github.com/YueQiandesedianzi/plot-digitizer.git
+cd plot-digitizer
 npm ci
 npm run dev
 ```
 
-常用检查和构建命令：
+## From source figure to export
+
+1. Import a PNG, JPEG, WebP, GIF, BMP, or PDF and choose the page to digitize.
+2. Align the calibration guides to known axis values. Each plot has its own linear, logarithmic, or formula-based scale.
+3. Collect individual points or add curve control points. Seed color-assisted tracing with a point on the target curve, then inspect its candidate overlay before accepting points. Use linear or cubic spline interpolation to reconstruct a curve.
+4. Save a self-contained `.plotdigitizer` file for reopening with its source and calibration. The app checks the source file’s SHA-256 and can recover local work through IndexedDB.
+5. Select pages, plots, and series to export. Check the calibration and the reconstructed values against visible ticks and features before using them in analysis. Poor contrast, crossings, and compression can require manual correction.
+
+The [v2.1 data format](docs/export-data.md) distinguishes discrete points (`point`), curve control points (`curve_control`), and interpolated estimates (`curve_interpolated`). Data outside the calibration guides can carry the `outside-calibration` flag. Export long-form CSV or JSON, an Excel workbook, or a ZIP with canonical datasets, per-plot workbooks, saved figure screenshots, a PowerPoint summary, and a manifest. The workbook includes `Data`, `Plots`, and `Project` sheets.
+
+## Benchmark
+
+The [synthetic benchmark](benchmarks/README.md) exercises the existing color-assisted tracer against known curves. Run it from the checkout following the browser setup above.
 
 ```bash
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run test:integration
-npm run test:e2e
-npm run build
-npm run electron:dev
-npm run test:electron
-npm run electron:build
+npx playwright install chromium
+npm run benchmark
 ```
 
-## 项目结构
+## Development
 
-```text
-src/
-  components/        React 界面组件
-  domain/            导出领域模型与数据整形
-  hooks/             图片加载、校准与画布交互
-  services/          项目、恢复、导入与导出服务
-  store/             Zustand 应用状态
-  utils/             坐标、插值、PDF、追踪与截图工具
-  App.tsx             应用入口组件
-electron/
-  main.js             Electron 主进程
-  preload.js          安全项目文件桥接
-```
+| Task | Command |
+| --- | --- |
+| Lint and type-check | `npm run lint` and `npm run typecheck` |
+| Unit and integration tests | `npm test` |
+| Browser end-to-end tests with Google Chrome | `npm run test:e2e` |
+| Build and preview the browser app | `npm run build` and `npm run preview` |
+| Build and open the desktop app | `npm run build` and `npm run electron:dev` |
+| Test the desktop app after building | `npm run test:electron` |
+| Verify packaging without making an installer | `npm run electron:pack:check` |
+| Build a Windows installer | `npm run electron:build` |
 
-## 技术栈
-
-- React 18、TypeScript、Vite、Tailwind CSS
-- Zustand、pdf.js、SheetJS、JSZip、PptxGenJS
-- Electron、electron-builder
-
-## 已知限制
-
-- 自动追踪依赖图像中曲线颜色与背景的差异，低对比度、交叉或严重压缩的曲线仍需人工校正。
-- 当前坐标校准以每个图/坐标组的四条边界线为基础。
-- Windows 安装包暂未进行代码签名。
+The browser build uses relative asset paths and ships its own PDF worker. The public demo serves the built files from the `gh-pages` branch. To publish updates through Actions, select **GitHub Actions** under **Settings → Pages → Build and deployment**, then run **Deploy web app to GitHub Pages** from the default branch.
 
 ## License
 

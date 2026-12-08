@@ -520,8 +520,9 @@ export async function traceCurveBySeedColor(
 
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const seedX = clamp(Math.round((seed.screenX / 100) * canvas.width), 0, canvas.width - 1);
-  const seedY = clamp(Math.round((seed.screenY / 100) * canvas.height), 0, canvas.height - 1);
+  // Pick the raster cell containing the click before learning the seed color.
+  const seedX = clamp(Math.floor((seed.screenX / 100) * canvas.width), 0, canvas.width - 1);
+  const seedY = clamp(Math.floor((seed.screenY / 100) * canvas.height), 0, canvas.height - 1);
   const model = buildColorModel(
     data,
     canvas.width,

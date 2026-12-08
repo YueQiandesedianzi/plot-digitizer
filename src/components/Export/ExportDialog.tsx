@@ -14,6 +14,7 @@ import {
   downloadFile,
   exportBundle,
   exportToCSV,
+  exportToJSON,
   exportToXLSX,
   revokeDownloadUrl,
   validateExportParams
@@ -250,6 +251,7 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
   );
   const hasValidCalibration = exportValidationIssues.length === 0;
   const hasExportableData = selectedRowCount > 0 && hasValidCalibration;
+  const canExportBundle = renamedPageSessions.length > 0 && hasValidCalibration;
 
   useEffect(() => {
     if (!isOpen && downloadLink) {
@@ -286,32 +288,26 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
         return;
       }
 
-      if (exportOptions.format === 'csv') {
-        const csvContent = exportToCSV(params);
-        const filename = imageData.name
-          ? `${imageData.name.replace(/\.[^/.]+$/, '')}.csv`
-          : 'data.csv';
-        const url = downloadFile(
-          `\ufeff${csvContent}`,
-          filename,
-          'text/csv;charset=utf-8'
-        );
-        replaceDownloadLink({ url, filename });
-        setStatus({
-          type: 'success',
-          message: `已生成 ${filename}，共 ${selectedRowCount} 行数据。`
-        });
-      } else {
-        const filename = imageData.name
-          ? imageData.name.replace(/\.[^/.]+$/, '')
-          : 'data';
-        const url = exportToXLSX(params, filename);
-        replaceDownloadLink({ url, filename: `${filename}.xlsx` });
-        setStatus({
-          type: 'success',
-          message: `已生成 ${filename}.xlsx，共 ${selectedRowCount} 行数据。`
-        });
+      const { format } = exportOptions;
+      const baseName = imageData.name?.replace(/\.[^/.]+$/, '') || 'data';
+      const filename = `${baseName}.${format}`;
+      let url: string;
+      switch (format) {
+        case 'csv':
+          url = downloadFile(`\ufeff${exportToCSV(params)}`, filename, 'text/csv;charset=utf-8');
+          break;
+        case 'json':
+          url = downloadFile(exportToJSON(params), filename, 'application/json');
+          break;
+        case 'xlsx':
+          url = exportToXLSX(params, baseName);
+          break;
       }
+      replaceDownloadLink({ url, filename });
+      setStatus({
+        type: 'success',
+        message: `已生成 ${filename}，共 ${selectedRowCount} 行数据。`
+      });
     } catch (error) {
       console.error('Failed to export:', error);
       setStatus({
@@ -348,15 +344,8 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
   };
 
   const handleBundleExport = async () => {
+    if (!canExportBundle) return;
     try {
-      if (!hasExportableData && screenshotCount === 0) {
-        setStatus({
-          type: 'error',
-          message: '当前没有可打包的数据或截图。'
-        });
-        return;
-      }
-
       const filename = imageData.name
         ? imageData.name.replace(/\.[^/.]+$/, '')
         : 'plotdigitizer_export';
@@ -370,7 +359,7 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
       replaceDownloadLink({ url, filename: `${filename}.zip` });
       setStatus({
         type: 'success',
-        message: `已生成跨页数据包，包含 ${selectedRowCount} 行当前选择数据和 ${screenshotCount} 张截图。`
+        message: `已生成跨页数据包 ${filename}.zip。`
       });
     } catch (error) {
       console.error('Failed to export bundle:', error);
@@ -494,7 +483,7 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
                 文件格式
               </label>
               <div className="flex gap-1">
-                {(['csv', 'xlsx'] as const).map((format) => (
+                {(['csv', 'xlsx', 'json'] as const).map((format) => (
                   <button
                     key={format}
                     type="button"
@@ -515,13 +504,17 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
                 Schema
               </label>
               <div className="flex gap-1">
-                {(['v2.1', 'legacy-v2.0'] as const).map((schema) => (
+                {(exportOptions.format === 'json'
+                  ? ['v2.1'] as const
+                  : ['v2.1', 'legacy-v2.0'] as const
+                ).map((schema) => (
                   <button
                     key={schema}
                     type="button"
                     onClick={() => setOption({ schema })}
+                    disabled={exportOptions.format === 'json'}
                     className={`flex-1 rounded px-1 py-2 text-[10px] font-bold ${
-                      exportOptions.schema === schema
+                      exportOptions.format === 'json' || exportOptions.schema === schema
                         ? 'bg-indigo-600 text-white'
                         : 'bg-slate-100 text-slate-600'
                     }`}
@@ -535,7 +528,7 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
 
           <div>
             <label className="text-sm font-medium text-slate-700 mb-2 block">
-              CSV 数值文本
+              CSV / JSON 数值精度
             </label>
             <div className="flex gap-2">
               {([
@@ -717,9 +710,9 @@ export function ExportDialog({ isOpen, onClose, onJumpToPage }: ExportDialogProp
         <div className="px-4 pb-4 bg-slate-50 shrink-0">
           <button
             onClick={handleBundleExport}
-            disabled={!hasValidCalibration || (!hasExportableData && screenshotCount === 0)}
+            disabled={!canExportBundle}
             className={`w-full py-2.5 px-4 rounded-lg font-bold transition-all flex items-center justify-center gap-2 ${
-              !hasValidCalibration || (!hasExportableData && screenshotCount === 0)
+              !canExportBundle
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                 : 'bg-slate-900 text-white hover:bg-slate-800'
             }`}

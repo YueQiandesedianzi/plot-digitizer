@@ -5,7 +5,7 @@ import { createSolidPng } from '../fixtures/png';
 const png = createSolidPng();
 
 test('Web: import, calibrate, digitize, save, reopen and export', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.locator('input[accept="image/*,.pdf"]').setInputFiles({
     name: 'flow.png',
     mimeType: 'image/png',
@@ -31,7 +31,7 @@ test('Web: import, calibrate, digitize, save, reopen and export', async ({ page 
   const projectBytes = await readFile(projectPath!);
 
   await page.getByRole('button', { name: '重置' }).click();
-  await expect(page.getByText('请先导入图片或 PDF')).toBeVisible();
+  await expect(page.getByRole('button', { name: '导入图片或 PDF' })).toBeVisible();
   await page.locator('input[accept=".plotdigitizer"]').setInputFiles({
     name: 'flow.plotdigitizer',
     mimeType: 'application/x-plotdigitizer',
@@ -53,4 +53,22 @@ test('Web: import, calibrate, digitize, save, reopen and export', async ({ page 
   const csv = await readFile(csvPath!, 'utf8');
   expect(csv).toContain('schema_version,page,plot_id');
   expect(csv).toContain('Sample A');
+
+  await page.getByRole('button', { name: 'json', exact: true }).click();
+  const jsonDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出文件' }).click();
+  const jsonDownload = await jsonDownloadPromise;
+  expect(jsonDownload.suggestedFilename()).toBe('flow.json');
+  const dataset = JSON.parse(await readFile((await jsonDownload.path())!, 'utf8'));
+  expect(dataset).toMatchObject({
+    schema_version: '2.1',
+    source_name: 'flow.png',
+    records: expect.arrayContaining([
+      expect.objectContaining({
+        label: 'Sample A',
+        x_value: expect.any(Number),
+        y_value: expect.any(Number)
+      })
+    ])
+  });
 });

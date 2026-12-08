@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlotDigitizer canonical dataset v2.1",
+  "type": "object",
+  "required": ["schema_version", "source_name", "records"],
+  "properties": {
+    "schema_version": { "const": "2.1" },
+    "source_name": { "type": "string" },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "schema_version", "page", "plot_id", "plot_name", "data_type", "series_id",
+        "series_name", "point_id", "point_index", "label", "x_label", "x_scale",
+        "x_log_input_mode", "x_formula", "x_value", "y_label", "y_scale",
+        "y_log_input_mode", "y_formula", "y_value", "interpolation", "quality_flags"
+      ],
+      "properties": {
+        "schema_version": { "const": "2.1" },
+        "page": { "type": "integer", "minimum": 1 },
+        "plot_id": { "type": "string" },
+        "plot_name": { "type": "string" },
+        "data_type": { "enum": ["point", "curve_control", "curve_interpolated"] },
+        "series_id": { "type": "string" },
+        "series_name": { "type": "string" },
+        "point_id": { "type": "string" },
+        "point_index": { "type": "integer", "minimum": 1 },
+        "label": { "type": "string" },
+        "x_label": { "type": "string" },
+        "x_scale": { "$ref": "#/$defs/axisScale" },
+        "x_log_input_mode": { "$ref": "#/$defs/logInputMode" },
+        "x_formula": { "type": "string" },
+        "x_value": { "type": "number" },
+        "y_label": { "type": "string" },
+        "y_scale": { "$ref": "#/$defs/axisScale" },
+        "y_log_input_mode": { "$ref": "#/$defs/logInputMode" },
+        "y_formula": { "type": "string" },
+        "y_value": { "type": "number" },
+        "interpolation": { "enum": ["", "linear", "smooth"] },
+        "quality_flags": { "type": "string" }
+      }
+    },
+    "axisScale": { "enum": ["linear", "log", "log10", "ln", "custom"] },
+    "logInputMode": { "enum": ["", "value", "exponent"] }
+  }
+}

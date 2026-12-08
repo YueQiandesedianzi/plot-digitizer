@@ -344,7 +344,7 @@ export interface AppState {
 }
 
 export interface ExportOptions {
-  format: 'csv' | 'xlsx';
+  format: 'csv' | 'xlsx' | 'json';
   precision: number;
   schema?: ExportSchema;
   valueMode?: ExportValueMode;

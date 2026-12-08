@@ -1,7 +1,7 @@
 {
   "name": "plot-digitizer",
   "version": "2.1.0",
-  "description": "图表数字化工具 - PlotDigitizer",
+  "description": "Digitize scientific figures and multi-page PDFs into structured research datasets",
   "author": "YQDSDZ",
   "main": "electron/main.js",
   "engines": {
@@ -17,6 +17,7 @@
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "benchmark": "playwright test --config benchmarks/playwright.config.ts",
     "test:electron": "playwright test --config playwright.electron.config.ts",
     "preview": "vite preview",
     "electron:dev": "electron .",
@@ -55,7 +56,7 @@
   "dependencies": {
     "jszip": "^3.10.1",
     "lucide-react": "^0.263.1",
-    "pdfjs-dist": "^3.11.174",
+    "pdfjs-dist": "^4.10.38",
     "pptxgenjs": "^4.0.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

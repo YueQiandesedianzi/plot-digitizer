@@ -25,11 +25,12 @@ export function useProjectFiles() {
   } = useAppStore();
 
   const loadBytes = useCallback(
-    async (name: string, bytes: ArrayBuffer) => {
+    async (name: string, source: ArrayBuffer | (() => Promise<ArrayBuffer>)) => {
       setIsProjectBusy(true);
       setProjectError(null);
       let objectUrl: string | null = null;
       try {
+        const bytes = typeof source === 'function' ? await source() : source;
         const loaded = await deserializeProject(bytes, name);
         objectUrl = loaded.objectUrl;
         const replacement =
@@ -91,7 +92,7 @@ export function useProjectFiles() {
         setProjectError(`请选择 ${PROJECT_EXTENSION} 项目文件`);
         return;
       }
-      void file.arrayBuffer().then((bytes) => loadBytes(file.name, bytes));
+      void loadBytes(file.name, () => file.arrayBuffer());
     },
     [loadBytes]
   );

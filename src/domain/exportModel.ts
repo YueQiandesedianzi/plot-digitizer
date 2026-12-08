@@ -92,9 +92,14 @@ export type CanonicalExportColumn = (typeof CANONICAL_EXPORT_COLUMNS)[number];
 export type CanonicalExportRecord = Record<
   CanonicalExportColumn,
   string | number
->;
+> & { x_value: number; y_value: number };
 
 export function getSelectedExportPages(params: ExportDataParams): ExportPage[] {
+  if (params.pageSessions) {
+    return params.options.pageScope === 'all'
+      ? params.pageSessions
+      : params.pageSessions.filter((page) => page.pageNumber === (params.pageNumber ?? 1));
+  }
   const fallbackPage: ExportPage = {
     pageNumber: params.pageNumber ?? 1,
     imageData: params.imageData ?? {
@@ -110,14 +115,7 @@ export function getSelectedExportPages(params: ExportDataParams): ExportPage[] {
     plotRegions: [],
     activePlotId: ''
   };
-  if (!params.pageSessions?.length) return [fallbackPage];
-  const selected =
-    params.options.pageScope === 'all'
-      ? params.pageSessions
-      : params.pageSessions.filter(
-          (page) => page.pageNumber === (params.pageNumber ?? 1)
-        );
-  return selected.length ? selected : [fallbackPage];
+  return [fallbackPage];
 }
 
 export function buildCanonicalRecords(
