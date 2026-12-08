@@ -8,18 +8,13 @@
 
 ## 看一次光谱提取
 
-![合成光谱的坐标校准、颜色追踪和数值导出画面](docs/images/workflow-preview.webp)
-
-[**播放 34 秒视频（MP4）**](docs/media/plotdigitizer-demo.mp4?raw=true) · [照着做](QUICKSTART.md#合成吸收光谱示例)
-
-<details open>
-<summary><strong>34 秒操作动图</strong> · 导入原图 → 校准 → 追踪 → 导出</summary>
+**34 秒操作动图** · 导入原图 → 校准 → 追踪 → 导出
 
 ![在 PlotDigitizer 中加载合成光谱、校准坐标、追踪曲线并导出 CSV 的操作演示](docs/media/plotdigitizer-demo.gif)
 
-[WebM 原始视频文件](docs/media/plotdigitizer-demo.webm)
+[**下载 MP4**](docs/media/plotdigitizer-demo.mp4?raw=true) · [WebM 原始视频文件](docs/media/plotdigitizer-demo.webm) · [照着做](QUICKSTART.md#合成吸收光谱示例)
 
-</details>
+![合成光谱的坐标校准、颜色追踪和数值导出画面](docs/images/workflow-preview.webp)
 
 在在线试玩中，点**查看采集结果**检查已校准的曲线，或点**加载合成示例**从原图开始。示例 CSV 有 **500 个插值点**。复核时可将参考曲线插值到相同波长，再比较提取数值。
 
