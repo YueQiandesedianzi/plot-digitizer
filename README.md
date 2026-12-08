@@ -8,18 +8,13 @@ Digitize curves and scatter plots from images and multi-page PDFs. Calibrate eac
 
 ## Try a synthetic spectrum
 
-![Three PlotDigitizer views showing axis calibration, color-assisted tracing, and exported X/Y data for a synthetic absorption spectrum](docs/images/workflow-preview.webp)
-
-[**Play the 34-second video (MP4)**](docs/media/plotdigitizer-demo.mp4?raw=true) · [Follow along](#digitize-a-figure)
-
-<details open>
-<summary><strong>Watch the 34-second walkthrough</strong> · Import, calibrate, trace and export</summary>
+**34-second walkthrough** · Import, calibrate, trace and export
 
 ![Screen recording of a synthetic spectrum being digitized and exported in PlotDigitizer](docs/media/plotdigitizer-demo.gif)
 
-[Original WebM file](docs/media/plotdigitizer-demo.webm)
+[**Download MP4**](docs/media/plotdigitizer-demo.mp4?raw=true) · [Original WebM file](docs/media/plotdigitizer-demo.webm) · [Follow along](#digitize-a-figure)
 
-</details>
+![Three PlotDigitizer views showing axis calibration, color-assisted tracing, and exported X/Y data for a synthetic absorption spectrum](docs/images/workflow-preview.webp)
 
 In the browser app, choose **查看采集结果** (View digitized result) to open a finished project, or **加载合成示例** (Load synthetic example) to trace the source image. Use linear axes from 400 to 800 nm and from 0 to 1.2 absorbance. Place the trace seed on the left shoulder of the first peak, near 480 nm. Compare the 500 exported interpolation points with the analytical reference. [Guided walkthrough in Chinese](QUICKSTART.md#合成吸收光谱示例)
 
