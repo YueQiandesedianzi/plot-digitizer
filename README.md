@@ -12,7 +12,7 @@ Digitize curves and scatter plots from images and multi-page PDFs. Calibrate eac
 
 [**Play the 34-second video (MP4)**](docs/media/plotdigitizer-demo.mp4?raw=true) · [Follow along](#digitize-a-figure)
 
-<details>
+<details open>
 <summary><strong>Watch the 34-second walkthrough</strong> · Import, calibrate, trace and export</summary>
 
 ![Screen recording of a synthetic spectrum being digitized and exported in PlotDigitizer](docs/media/plotdigitizer-demo.gif)

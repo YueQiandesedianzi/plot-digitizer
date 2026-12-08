@@ -12,8 +12,8 @@
 
 [**播放 34 秒视频（MP4）**](docs/media/plotdigitizer-demo.mp4?raw=true) · [照着做](QUICKSTART.md#合成吸收光谱示例)
 
-<details>
-<summary><strong>展开 34 秒操作动图</strong> · 导入原图 → 校准 → 追踪 → 导出</summary>
+<details open>
+<summary><strong>34 秒操作动图</strong> · 导入原图 → 校准 → 追踪 → 导出</summary>
 
 ![在 PlotDigitizer 中加载合成光谱、校准坐标、追踪曲线并导出 CSV 的操作演示](docs/media/plotdigitizer-demo.gif)
 
