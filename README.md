@@ -10,12 +10,14 @@ Digitize curves and scatter plots from images and multi-page PDFs. Calibrate eac
 
 ![Three PlotDigitizer views showing axis calibration, color-assisted tracing, and exported X/Y data for a synthetic absorption spectrum](docs/images/workflow-preview.webp)
 
-[**Open the 34-second video (WebM)**](docs/media/plotdigitizer-demo.webm) · [Follow along](#digitize-a-figure)
+[**Play the 34-second video (MP4)**](docs/media/plotdigitizer-demo.mp4?raw=true) · [Follow along](#digitize-a-figure)
 
 <details>
 <summary><strong>Watch the 34-second walkthrough</strong> · Import, calibrate, trace and export</summary>
 
 ![Screen recording of a synthetic spectrum being digitized and exported in PlotDigitizer](docs/media/plotdigitizer-demo.gif)
+
+[Original WebM file](docs/media/plotdigitizer-demo.webm)
 
 </details>
 
