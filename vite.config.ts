@@ -22,13 +22,13 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom'],
-          'pdf-vendor': ['pdfjs-dist'],
+          'pdf-vendor': ['pdfjs-dist/legacy/build/pdf.mjs'],
           'xlsx-vendor': ['xlsx'],
         },
       },
     },
   },
   optimizeDeps: {
-    include: ['react', 'react-dom', 'zustand', 'xlsx', 'pdfjs-dist'],
+    include: ['react', 'react-dom', 'zustand', 'xlsx', 'pdfjs-dist/legacy/build/pdf.mjs'],
   },
 })

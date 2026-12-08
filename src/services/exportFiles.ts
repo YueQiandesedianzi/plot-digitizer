@@ -4,6 +4,7 @@ import pptxgen from 'pptxgenjs';
 import type { CalibrationIssue, ExportOptions, PlotRegion } from '../types';
 import {
   CANONICAL_EXPORT_COLUMNS,
+  type CanonicalExportRecord,
   type ExportDataParams,
   type ExportPlot,
   buildCanonicalRecords,
@@ -53,6 +54,11 @@ export function exportToCSV(params: ExportDataParams): string {
   return buildCanonicalCsv(params);
 }
 
+export function exportToJSON(params: ExportDataParams): string {
+  assertExportValid(params);
+  return serializeCanonicalDataset(params, buildCanonicalRecords(params));
+}
+
 export function exportToXLSX(
   params: ExportDataParams,
   filename: string = 'data'
@@ -92,6 +98,7 @@ export async function buildBundleBytes(
   const safeBaseName = sanitizeFilename(packageBaseName) || 'plotdigitizer_export';
   const csvPath = `canonical/${safeBaseName}-v2.1.csv`;
   const xlsxPath = `canonical/${safeBaseName}-v2.1.xlsx`;
+  const jsonPath = `canonical/${safeBaseName}-v2.1.json`;
   zip.file(csvPath, buildCanonicalCsv(canonicalParams));
   zip.file(xlsxPath, buildWorkbookBytes(canonicalParams));
 
@@ -130,6 +137,7 @@ export async function buildBundleBytes(
   }
 
   const records = buildCanonicalRecords(canonicalParams);
+  zip.file(jsonPath, serializeCanonicalDataset(canonicalParams, records));
   zip.file(
     'manifest.json',
     JSON.stringify(
@@ -139,6 +147,7 @@ export async function buildBundleBytes(
         canonical: {
           csv: csvPath,
           xlsx: xlsxPath,
+          json: jsonPath,
           row_count: records.length
         },
         plot_workbooks: plotWorkbookPaths,
@@ -155,6 +164,31 @@ export async function buildBundleBytes(
     compression: 'DEFLATE',
     compressionOptions: { level: 6 }
   });
+}
+
+function serializeCanonicalDataset(
+  params: ExportDataParams,
+  records: CanonicalExportRecord[]
+): string {
+  const valueMode = params.options.valueMode ?? 'full';
+  const sourceName = params.imageData?.name ?? getSelectedExportPages(params)[0]?.imageData.name;
+  const formatCoordinate = (value: number): number => {
+    if (!Number.isFinite(value)) throw new Error('导出数据包含非有限数值');
+    return valueMode === 'rounded' ? Number(value.toFixed(params.options.precision)) : value;
+  };
+  return JSON.stringify(
+    {
+      schema_version: '2.1',
+      source_name: sourceName ?? '',
+      records: records.map((record) => ({
+        ...record,
+        x_value: formatCoordinate(record.x_value),
+        y_value: formatCoordinate(record.y_value)
+      }))
+    },
+    null,
+    2
+  );
 }
 
 export function buildCanonicalCsv(params: ExportDataParams): string {

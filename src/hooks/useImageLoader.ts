@@ -35,7 +35,7 @@ export function useImageLoader() {
   );
 
   const loadImageFile = useCallback(
-    async (file: File) => {
+    async (source: File | (() => Promise<File>)) => {
       if (
         isDirty &&
         !window.confirm('当前项目存在未保存修改，确定要替换原始文件吗？')
@@ -49,6 +49,8 @@ export function useImageLoader() {
       let prepared: Awaited<ReturnType<typeof prepareSource>> | null = null;
 
       try {
+        const file = typeof source === 'function' ? await source() : source;
+        if (taskId !== taskIdRef.current) return false;
         prepared = await prepareSource(file);
         if (taskId !== taskIdRef.current) {
           discardPreparedObjectUrl(prepared.objectUrl);

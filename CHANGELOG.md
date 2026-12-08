@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- 增加浏览器合成光谱示例、可打开的示例项目和 GitHub Pages 部署工作流。
+- v2.1 长表支持单独导出 JSON，ZIP 清单同时记录 CSV、XLSX 和 JSON 的路径。
+- 修正颜色追踪的种子点像素定位，并增加含 50 张合成图的提取精度测试。
+- 升级 PDF.js，并验证浏览器和 Windows 桌面版的离线 PDF 渲染与翻页。
+
 ## 2.1.0
 
 - 增加统一校准校验、安全自定义公式解析和 `outside-calibration` 质量标记。

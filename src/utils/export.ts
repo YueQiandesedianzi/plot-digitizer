@@ -26,6 +26,7 @@ export {
   downloadFile,
   exportBundle,
   exportToCSV,
+  exportToJSON,
   exportToXLSX,
   revokeDownloadUrl,
   triggerDownload

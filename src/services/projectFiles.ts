@@ -200,7 +200,7 @@ export async function sha256Hex(input: Uint8Array): Promise<string> {
   }
   const digest = await globalThis.crypto.subtle.digest(
     'SHA-256',
-    Uint8Array.from(input).buffer
+    Uint8Array.from(input)
   );
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
