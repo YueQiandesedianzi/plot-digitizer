@@ -1,30 +1,45 @@
-# <img src="docs/images/readme-spectrum.svg" width="100%" alt="PlotDigitizer">
+# PlotDigitizer — Scientific Plot & Curve Digitizer
 
-**From scientific figures to structured datasets.**
+![Synthetic absorption spectrum recovered from a source image with PlotDigitizer](docs/images/readme-spectrum.svg)
 
-Digitize curves and scatter plots from images and multi-page PDFs. Calibrate each plot, review the points you collect, and export data with its source page, series, axis settings, and quality flags.
+**Turn scientific figures into traceable, reusable research datasets.**
 
-[**Try online**](https://yueqiandesedianzi.github.io/plot-digitizer/) · [Windows v2.1.0](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0) · [34-second demo](#try-a-synthetic-spectrum) · [简体中文](README.zh-CN.md)
+A local-first scientific plot digitizer for extracting curves and scatter data from images and multi-page PDFs. Export CSV, Excel (XLSX), or JSON with source pages, plot groups, series, axis settings, and quality flags.
+
+[**Try online**](https://yueqiandesedianzi.github.io/plot-digitizer/) · [Windows v2.1.0](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0) · [Quick start](#digitize-a-figure) · [Docs](QUICKSTART.md) · [简体中文](README.zh-CN.md)
 
 ## Try a synthetic spectrum
 
-**34-second walkthrough** · Import, calibrate, trace and export
+**15-second walkthrough** · Import → Calibrate → Trace and review → Export
 
-![Screen recording of a synthetic spectrum being digitized and exported in PlotDigitizer](docs/media/plotdigitizer-demo.gif)
+![Short recording of axis calibration, color-assisted curve tracing, review, and data export](docs/media/plotdigitizer-quick-demo.gif)
 
-[**Download MP4**](docs/media/plotdigitizer-demo.mp4?raw=true) · [Original WebM file](docs/media/plotdigitizer-demo.webm) · [Follow along](#digitize-a-figure)
+[Full 34-second demo (GIF)](docs/media/plotdigitizer-demo.gif) · [Download full MP4](docs/media/plotdigitizer-demo.mp4?raw=true) · [Original WebM](docs/media/plotdigitizer-demo.webm) · [Example guide](QUICKSTART.md#合成吸收光谱示例)
 
-![Three PlotDigitizer views showing axis calibration, color-assisted tracing, and exported X/Y data for a synthetic absorption spectrum](docs/images/workflow-preview.webp)
-
-In the browser app, choose **查看采集结果** (View digitized result) to open a finished project, or **加载合成示例** (Load synthetic example) to trace the source image. Use linear axes from 400 to 800 nm and from 0 to 1.2 absorbance. Place the trace seed on the left shoulder of the first peak, near 480 nm. Compare the 500 exported interpolation points with the analytical reference. [Guided walkthrough in Chinese](QUICKSTART.md#合成吸收光谱示例)
+In the online app, choose **查看采集结果** (View digitized result) to open a finished project, or **加载合成示例** (Load synthetic example) to trace the source image. Set linear axes to X = 400–800 nm and Y = 0–1.2 absorbance. Place the trace seed near 480 nm on the left shoulder of the first peak. The bundled digitized CSV contains 500 interpolated samples for comparison with the reference values used to generate the synthetic curve.
 
 [Source figure](public/examples/synthetic-spectrum.png) · [Saved project](public/examples/synthetic-spectrum.plotdigitizer) · [Digitized CSV](public/examples/synthetic-spectrum-extracted.csv) · [Reference CSV](public/examples/synthetic-spectrum-reference.csv)
 
+With known calibration and seed points, tracing on 48 synthetic PNGs with single curves or contrasting-color crossings had at most 2.99% NRMSE. Errors were higher for the same-color crossing and compressed JPEG. [Benchmark and its limits](#benchmark)
+
+## Why PlotDigitizer?
+
+- **Multi-page PDFs and multiple plots.** Navigate source pages and keep a separate plot group for each set of axes.
+- **Curve digitization you can review.** Calibrate linear, logarithmic, or formula-based axes. Collect points manually or inspect color-assisted trace candidates before accepting them.
+- **Traceable research data.** Keep page, plot, series, axis settings, and quality flags alongside numerical values in the export. Save the source, calibration, and digitized points in a project you can reopen.
+- **Local-first processing.** Process figures in your browser or in the offline Windows desktop app.
+
+The graph digitizer supports workflows such as extracting data from stress–strain curves, absorption spectra, thermogravimetry, and relaxation curves. The benchmark uses synthetic examples of each. The app reconstructs values from plotted figures. Keep the source figure and calibration with any values you use in quantitative research.
+
 ## Get PlotDigitizer
 
-**Online.** Open the browser app to use the built-in example or import your own file. The interface uses Simplified Chinese. [Open PlotDigitizer](https://yueqiandesedianzi.github.io/plot-digitizer/)
+| Option | Start here |
+| --- | --- |
+| Browser | [Open the app](https://yueqiandesedianzi.github.io/plot-digitizer/). Runs directly in your browser. The interface uses Simplified Chinese. |
+| Windows 10/11 x64 | [v2.1.0 installer](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/PlotDigitizer.Setup.2.1.0.exe) · [SHA-256 checksum](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/plotdigitizer-v2.1.0-sha256.txt) · [Release notes](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0). Runs offline. |
+| From source | [Development setup](#development) |
 
-**Windows 10/11 x64.** The desktop app runs offline. Download the v2.1.0 installer and compare its SHA-256 hash to the checksum file before running it. The installer is unsigned, so SmartScreen may show an unknown publisher message. [Download installer](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/PlotDigitizer.Setup.2.1.0.exe) · [SHA-256 checksum](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/plotdigitizer-v2.1.0-sha256.txt) · [Release notes](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0)
+The Windows installer is unsigned, so SmartScreen may show an unknown publisher message. Compare the result below with the release checksum before running the installer.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\PlotDigitizer.Setup.2.1.0.exe
@@ -34,30 +49,46 @@ Get-FileHash -Algorithm SHA256 .\PlotDigitizer.Setup.2.1.0.exe
 
 1. **Import a figure.** Open a PNG, JPEG, WebP, GIF, BMP, or PDF. For a PDF, navigate to the page with the plot. Create a separate plot group for each set of axes.
 2. **Calibrate.** Drag `X1`, `X2`, `Y1`, and `Y2` onto known ticks and enter their values. Choose a linear, logarithmic, or formula-based scale, then click **确认校准 & 开始采集** (Start digitizing).
-3. **Collect points.** Double-click individual points or add curve control points. For color-assisted tracing, place a point on the target line, click **颜色补点** (Trace by color), and review the overlay before clicking **确认加入** (Accept points). Generate a curve with linear or cubic spline interpolation.
-4. **Save and export.** Click **保存项目** (Save project) to keep the original file and calibration together. In **导出** (Export), select the current page or all digitized pages and check the items to include in CSV, XLSX, or JSON. Use **打包导出全部页数据 + 截图** to bundle checked items across pages.
+3. **Trace and review.** Double-click to collect individual points or add curve control points. For color-assisted tracing, place a seed on the target line, click **颜色补点** (Trace by color), and review the overlay before clicking **确认加入** (Accept points). Use linear or cubic spline interpolation to generate sampled curves when appropriate.
+4. **Save and export.** Click **保存项目** (Save project) to keep the source and calibration together. In **导出** (Export), pick the current page or all pages and check the data to include in CSV, XLSX, or JSON. Use **打包导出全部页数据 + 截图** to bundle checked items across pages.
 
-Before using extracted values in your analysis, check the calibration against the original ticks and compare the extracted curve with visible peaks, crossings, or endpoints. Low contrast, similar colors, and compression can require manual corrections.
+![Actual calibration, tracing, and exported values from the synthetic absorption spectrum](docs/images/workflow-preview.webp)
+
+Before quantitative analysis, check the calibration against the original ticks and compare the extracted curve with visible peaks, crossings, and endpoints. [Detailed quick start](QUICKSTART.md)
 
 ## Data and project files
 
 | Output | Contents |
 | --- | --- |
-| CSV, XLSX, JSON | v2.1 long-form records with page, plot, series, axis settings, and quality flags. XLSX has `Data`, `Plots`, and `Project` sheets. |
+| CSV, Excel (XLSX), JSON | v2.1 long-form records with page, plot, series, axis settings, and quality flags. XLSX has `Data`, `Plots`, and `Project` sheets. |
 | ZIP | v2.1 datasets, per-plot workbooks, saved screenshots, a PowerPoint summary, and a `manifest.json` file listing the contents. |
 | `.plotdigitizer` | A reopenable project with the source file, calibration, and digitized points. The app verifies the embedded source’s SHA-256 hash when reopening. |
 
-`data_type` distinguishes standalone points (`point`), curve control points (`curve_control`), and interpolated samples (`curve_interpolated`). The `outside-calibration` flag marks extrapolated points. The Windows v2.1.0 release retains `legacy-v2.0` for CSV and XLSX compatibility. [Data format and JSON Schema](docs/export-data.md)
+![Data provenance from source page through plot and series to long-form rows, data types, and quality flags](docs/images/dataset-provenance.svg)
 
-Your browser or desktop app processes imported files locally. Browser recovery keeps the most recent unsaved snapshot in that browser's site data. Save a `.plotdigitizer` file to reopen the project on another device. Sharing the project shares the embedded source file.
+Trace a row back through its source `page`, `plot_id`, and `series_id`. The `data_type` field distinguishes standalone digitized points (`point`), curve control points (`curve_control`), and generated samples (`curve_interpolated`). The `outside-calibration` quality flag marks extrapolated points. Windows v2.1.0 retains `legacy-v2.0` for CSV and XLSX compatibility. [Export specification](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
 
 ## Benchmark
 
-The benchmark measures color-assisted tracing on 50 synthetic plots with known calibration and seed points. Of these, 48 PNGs with a single curve or a crossing of contrasting colors reached at least 98.0% coverage and at most 2.99% normalized root mean square error (NRMSE). The same-color crossing and compressed JPEG had 22.91% and 37.95% NRMSE. The benchmark covers synthetic raster images. Accuracy on figures from papers depends on calibration, seed placement, and image quality. [Method and reproduction](benchmarks/README.md)
+The published Chromium 149 benchmark measures color-assisted tracing on 50 synthetic raster plots with known calibration and seed points. NRMSE is the normalized root mean square error on covered positions.
+
+| Cases | Coverage | NRMSE |
+| --- | --- | --- |
+| 48 PNGs with one curve or a contrasting-color crossing | ≥98.0% | 0.09–2.99% |
+| Same-color crossing | ≥98.0% | 22.91% |
+| Compressed JPEG | ≥98.0% | 37.95% |
+
+High coverage can coexist with a poor trace. The benchmark measures assisted tracing on synthetic figures. Its scope excludes PDF rendering, axis detection, seed selection, and published figures. After installing dependencies and Playwright Chromium, run `npm run benchmark` to reproduce it. [Methods, fixtures, and metrics](benchmarks/README.md)
+
+## Data handling and limitations
+
+Imported files are processed locally in the browser or desktop app. Browser recovery keeps the most recent unsaved snapshot in that browser's site data. A saved `.plotdigitizer` file embeds the source, so only share a project if you can share the original figure or PDF.
+
+Low contrast, similar colors, overlapping curves, JPEG compression, and inaccurate calibration can cause errors. Inspect recovered values before training models or reporting scientific conclusions.
 
 ## Development
 
-Requires Node.js 22.x and npm 10 or later. Open the local address printed by Vite.
+Requires Node.js 22.x and npm 10 or later.
 
 ```bash
 git clone https://github.com/YueQiandesedianzi/plot-digitizer.git
@@ -65,6 +96,11 @@ cd plot-digitizer
 npm ci
 npm run dev
 ```
+
+Open the local address printed by Vite.
+
+<details>
+<summary>Tests, benchmark, and build commands</summary>
 
 | Task | Command |
 | --- | --- |
@@ -80,10 +116,12 @@ npm run dev
 
 The browser build uses relative asset paths and ships its own PDF worker. The public demo serves built files from `gh-pages`. The repository also provides a manual [GitHub Pages Actions workflow](.github/workflows/pages.yml).
 
+</details>
+
 ## Report a problem
 
-Include your browser or Windows version, steps to reproduce the problem, and what happened. A small shareable figure or a synthetic example helps reproduce digitization issues. [Open an issue](https://github.com/YueQiandesedianzi/plot-digitizer/issues/new)
+Include your browser or Windows version, steps to reproduce the problem, and what happened. A small shareable figure or a synthetic example helps reproduce digitization issues. [Open an issue](https://github.com/YueQiandesedianzi/plot-digitizer/issues/new) · [Changelog](CHANGELOG.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). If PlotDigitizer helps your research, consider starring the repository or sharing a reproducible example.
