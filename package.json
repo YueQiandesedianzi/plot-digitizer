@@ -1,6 +1,6 @@
 {
   "name": "plot-digitizer",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Digitize scientific figures and multi-page PDFs into structured research datasets",
   "author": "YQDSDZ",
   "main": "electron/main.js",

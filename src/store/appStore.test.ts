@@ -53,6 +53,20 @@ describe('per-page undo history', () => {
     expect(useAppStore.getState().canRedo).toBe(false);
   });
 
+  it('updates calibration flags without losing trace provenance', () => {
+    useAppStore.getState().setImageData({ src: 'blob:test', naturalWidth: 640, naturalHeight: 480 });
+    useAppStore.getState().addDataPoint({
+      screenX: 95, screenY: 50, realX: 10.625, realY: 50, label: 'trace',
+      qualityFlags: ['auto-traced', 'low-confidence', 'needs-review', 'outside-calibration'],
+      confidence: 30
+    });
+    useAppStore.getState().setCalibrationLine('x2', 98);
+    expect(useAppStore.getState().dataPoints[0]).toMatchObject({
+      qualityFlags: ['auto-traced', 'low-confidence', 'needs-review'],
+      confidence: 30
+    });
+  });
+
   it('commits text edits as one step when the field loses focus', () => {
     useAppStore.getState().setAxisLabel('x', 'T');
     vi.advanceTimersByTime(5000);

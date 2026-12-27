@@ -4,6 +4,7 @@ import {
   CalibrationLines,
   CalibrationValues,
   CurveSeries,
+  DataPoint,
   ImageData,
   PageSession,
   PlotRegion,
@@ -279,7 +280,7 @@ const buildPageSessionFromPlotRegions = (
 };
 
 const recalculatePoint = (
-  point: { screenX: number; screenY: number },
+  point: Pick<DataPoint, 'screenX' | 'screenY' | 'qualityFlags'>,
   calibrationLines: CalibrationLines,
   calibrationValues: CalibrationValues,
   axisConfig: AppState['axisConfig'],
@@ -303,7 +304,10 @@ const recalculatePoint = (
     ? {
         realX: result.realX,
         realY: result.realY,
-        qualityFlags: result.qualityFlags
+        qualityFlags: [...new Set([
+          ...(point.qualityFlags ?? []).filter((flag) => flag !== 'outside-calibration'),
+          ...result.qualityFlags
+        ])]
       }
     : {};
 };
@@ -711,7 +715,7 @@ export const useAppStore = create<AppState>((set, get) => {
           ...point,
           ...moved,
           ...recalculatePoint(
-            moved,
+            { ...point, ...moved },
             state.calibrationLines,
             state.calibrationValues,
             state.axisConfig,
@@ -838,7 +842,7 @@ export const useAppStore = create<AppState>((set, get) => {
               ...point,
               ...moved,
               ...recalculatePoint(
-                moved,
+                { ...point, ...moved },
                 state.calibrationLines,
                 state.calibrationValues,
                 state.axisConfig,

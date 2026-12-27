@@ -57,11 +57,11 @@ Get-FileHash -Algorithm SHA256 .\PlotDigitizer.Setup.2.1.0.exe
 
 | 格式 | 内容与用途 |
 | --- | --- |
-| CSV、XLSX、JSON | v2.1 长表保留来源页、图组、序列、轴设置与质量标记。Excel 工作簿另有 `Data`、`Plots`、`Project` 三张工作表。 |
-| ZIP | 汇总选中的长表、逐图工作簿、已保存截图、PowerPoint 摘要和 `manifest.json` 清单。 |
+| CSV、XLSX、JSON | v2.1 长表保留来源页、图组、序列、轴设置与质量标记。v2.2 源码中的 Excel 工作簿包含 `Data`、`Plots`、`Evidence`、`Project` 四张工作表。 |
+| ZIP | 汇总选中的长表、逐图工作簿、已保存截图、PowerPoint 摘要、`manifest.json` 清单，v2.2 新增 `evidence/evidence_report.json`。 |
 | `.plotdigitizer` | 包含源文件、校准和采集状态的可重开项目。打开时会校验内嵌源文件的 SHA-256。 |
 
-可用 `page`、`plot_id` 和 `series_id` 回查数值。`data_type` 区分独立采集点 `point`、曲线控制点 `curve_control` 和生成的插值点 `curve_interpolated`。`quality_flags` 里的 `outside-calibration` 表示该点位于标定范围之外。v2.1.0 的 CSV 和 XLSX 仍可选择 `legacy-v2.0`。[导出字段](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
+可用 `page`、`plot_id` 和 `series_id` 回查数值。`data_type` 区分独立采集点 `point`、曲线控制点 `curve_control` 和生成的插值点 `curve_interpolated`。`quality_flags` 里的 `outside-calibration` 表示该点位于标定范围之外。v2.2 证据报告记录校准问题、点数及图组复核状态，质量标记区分手动点、控制点、插值点和自动追踪点，并提示低置信度风险；长表仍使用 v2.1 字段。v2.1.0 的 CSV 和 XLSX 仍可选择 `legacy-v2.0`。[导出字段](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
 
 ![从来源页、图组、序列追溯到结构化数据行](docs/images/dataset-provenance.svg)
 

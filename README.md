@@ -60,13 +60,13 @@ Before quantitative analysis, check the calibration against the original ticks a
 
 | Output | Contents |
 | --- | --- |
-| CSV, Excel (XLSX), JSON | v2.1 long-form records with page, plot, series, axis settings, and quality flags. XLSX has `Data`, `Plots`, and `Project` sheets. |
-| ZIP | v2.1 datasets, per-plot workbooks, saved screenshots, a PowerPoint summary, and a `manifest.json` file listing the contents. |
+| CSV, Excel (XLSX), JSON | v2.1 long-form records with page, plot, series, axis settings, and quality flags. The v2.2 source adds an `Evidence` sheet alongside `Data`, `Plots`, and `Project`. |
+| ZIP | v2.1 datasets, per-plot workbooks, saved screenshots, a PowerPoint summary, and a `manifest.json` file listing the contents, plus `evidence/evidence_report.json` in v2.2. |
 | `.plotdigitizer` | A reopenable project with the source file, calibration, and digitized points. The app verifies the embedded source’s SHA-256 hash when reopening. |
 
 ![Data provenance from source page through plot and series to long-form rows, data types, and quality flags](docs/images/dataset-provenance.svg)
 
-Trace a row back through its source `page`, `plot_id`, and `series_id`. The `data_type` field distinguishes standalone digitized points (`point`), curve control points (`curve_control`), and generated samples (`curve_interpolated`). The `outside-calibration` quality flag marks extrapolated points. Windows v2.1.0 retains `legacy-v2.0` for CSV and XLSX compatibility. [Export specification](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
+Trace a row back through its source `page`, `plot_id`, and `series_id`. The `data_type` field distinguishes standalone digitized points (`point`), curve control points (`curve_control`), and generated samples (`curve_interpolated`). The `outside-calibration` quality flag marks points outside calibration bounds. In v2.2, provenance flags distinguish manual points, curve controls, interpolated samples, and assisted-trace points; low-confidence traces are marked for review. The evidence report records calibration issues, point counts and per-plot review status without changing the canonical v2.1 columns. Windows v2.1.0 retains `legacy-v2.0` for CSV and XLSX compatibility. [Export specification](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
 
 ## Benchmark
 
