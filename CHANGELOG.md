@@ -7,6 +7,10 @@
 - 扩展 `quality_flags`，导出行会标记 `manual-point`、`curve-control`、`curve-interpolated`、`auto-traced`、`low-confidence`、`needs-review` 等来源和风险信息。
 - 自动追踪确认后的点会保留 `auto-traced` 标记；低置信追踪结果会额外标记 `low-confidence` 和 `needs-review`，避免候选结果被误认为普通手动点。
 - 保持 canonical CSV/XLSX 的 v2.1 长表 schema 兼容，v2.2 作为证据和复核增强层提供。
+- 增加浏览器合成光谱示例、可打开的示例项目和 GitHub Pages 部署工作流。
+- v2.1 长表支持单独导出 JSON，ZIP 清单同时记录 CSV、XLSX 和 JSON 的路径。
+- 修正颜色追踪的种子点像素定位，并增加含 50 张合成图的提取精度测试。
+- 升级 PDF.js，并验证浏览器和 Windows 桌面版的离线 PDF 渲染与翻页。
 
 ## 2.1.0
 

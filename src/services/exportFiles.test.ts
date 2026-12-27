@@ -6,7 +6,8 @@ import { CANONICAL_EXPORT_COLUMNS, type ExportDataParams } from '../domain/expor
 import {
   buildBundleBytes,
   buildWorkbookBytes,
-  exportToCSV
+  exportToCSV,
+  exportToJSON
 } from './exportFiles';
 
 const firstPlot: PlotRegion = {
@@ -142,6 +143,47 @@ describe('v2.1 trusted exports', () => {
     });
   });
 
+  it('exports canonical JSON with full numeric precision and matching CSV row fields', () => {
+    const dataset = JSON.parse(exportToJSON(params({ schema: 'legacy-v2.0' })));
+    expect(dataset).toMatchObject({ schema_version: '2.1', source_name: 'figure.png' });
+    expect(Object.keys(dataset.records[0])).toEqual([...CANONICAL_EXPORT_COLUMNS]);
+    expect(dataset.records[0]).toMatchObject({
+      plot_id: 'plot-a', data_type: 'point', x_value: firstPlot.dataPoints[0].realX, y_value: 5
+    });
+    expect(dataset.records[1]).toMatchObject({
+      plot_id: 'plot-b', x_scale: 'log10', quality_flags: 'manual-point;outside-calibration'
+    });
+  });
+
+  it('limits JSON to the selected page and rounds coordinates as numbers', () => {
+    const exportParams = {
+      ...params({ valueMode: 'rounded', precision: 2, pageScope: 'current', dataScope: 'points' }),
+      pageNumber: 2,
+      pageSessions: [session, { ...session, pageNumber: 2, plotRegions: [secondPlot] }]
+    };
+    const dataset = JSON.parse(exportToJSON(exportParams));
+    expect(dataset.records).toHaveLength(1);
+    expect(dataset.records[0]).toMatchObject({ page: 2, x_value: 133.35, y_value: 31.62 });
+    const controlsOnly = { ...exportParams, options: { ...exportParams.options, dataScope: 'curve-controls' as const } };
+    expect(JSON.parse(exportToJSON(controlsOnly)).records).toEqual([]);
+  });
+
+  it('rejects non-finite JSON coordinates instead of serializing them as null', () => {
+    const exportParams = params();
+    exportParams.pageSessions = structuredClone(exportParams.pageSessions);
+    exportParams.pageSessions![0].plotRegions[0].dataPoints[0].realX = Number.POSITIVE_INFINITY;
+    expect(() => exportToJSON(exportParams)).toThrow('导出数据包含非有限数值');
+  });
+
+  it('honors an explicit empty selection and supports exports without page sessions', () => {
+    const exportParams = params({ pageScope: 'current' });
+    const emptySelection = { ...exportParams, pageSessions: [] };
+    const otherPageOnly = { ...exportParams, pageSessions: [{ ...session, pageNumber: 2 }] };
+    expect(JSON.parse(exportToJSON({ ...emptySelection, imageData: undefined })).records).toEqual([]);
+    expect(exportToCSV(otherPageOnly)).toBe(CANONICAL_EXPORT_COLUMNS.join(','));
+    expect(JSON.parse(exportToJSON({ ...exportParams, pageSessions: undefined })).records).toHaveLength(1);
+  });
+
   it(
     'keeps canonical data in bundles and adds legacy files without replacing it',
     async () => {
@@ -156,6 +198,8 @@ describe('v2.1 trusted exports', () => {
       expect(manifest.legacy_files).toHaveLength(2);
       expect(zip.file(manifest.canonical.csv)).not.toBeNull();
       expect(zip.file(manifest.canonical.xlsx)).not.toBeNull();
+      const dataset = JSON.parse(await zip.file(manifest.canonical.json)!.async('string'));
+      expect(dataset).toEqual(JSON.parse(exportToJSON(params())));
       expect(zip.file(manifest.evidence_report)).not.toBeNull();
       expect(Object.keys(zip.files).filter((name) => name.startsWith('plots/') && name.endsWith('.xlsx'))).toHaveLength(2);
 
@@ -174,6 +218,22 @@ describe('v2.1 trusted exports', () => {
       expect(evidenceReport.schema_version).toBe('2.2');
       expect(evidenceReport.summary.needs_review_plot_count).toBe(1);
       expect(rows.map((row) => row.point_id)).toEqual(['point-a', 'point-b']);
+      expect(dataset.records.map((row: { quality_flags: string }) => row.quality_flags))
+        .toEqual(rows.map((row) => row.quality_flags));
+      for (const path of manifest.plot_workbooks) {
+        const plotWorkbook = XLSX.read(
+          await zip.file(path)!.async('arraybuffer'),
+          { type: 'array' }
+        );
+        const plotEvidence = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+          plotWorkbook.Sheets.Evidence
+        );
+        const plotData = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+          plotWorkbook.Sheets.Data
+        );
+        expect(plotEvidence).toHaveLength(1);
+        expect(plotEvidence[0].plot_id).toBe(plotData[0].plot_id);
+      }
     },
     20000
   );

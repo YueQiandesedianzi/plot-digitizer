@@ -1,108 +1,127 @@
-# PlotDigitizer
+# PlotDigitizer — Scientific Plot & Curve Digitizer
 
-![Version](https://img.shields.io/badge/version-2.2.0-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
-![React](https://img.shields.io/badge/React-18-61dafb.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6.svg)
-![Electron](https://img.shields.io/badge/Electron-27-47848f.svg)
+![Synthetic absorption spectrum recovered from a source image with PlotDigitizer](docs/images/readme-spectrum.svg)
 
-PlotDigitizer 是一个从图表图片和 PDF 中提取数值数据的桌面工具，适用于论文曲线、散点图、谱图和实验图表的数据数字化。
+**Turn scientific figures into traceable, reusable research datasets.**
 
-## 功能
+A local-first scientific plot digitizer for extracting curves and scatter data from images and multi-page PDFs. Export CSV, Excel (XLSX), or JSON with source pages, plot groups, series, axis settings, and quality flags.
 
-- 事务式导入 PNG、JPEG、WebP、GIF、BMP 图片及多页 PDF；失败时不破坏当前项目。
-- 每个 PDF 页面可建立多个独立图/坐标组，并分别校准线性或对数坐标轴。
-- 支持离散单点采集、曲线控制点采集以及线性/三次样条插值。
-- 支持坐标轴辅助识别、基于种子点颜色的曲线候选点自动追踪。
-- 支持放大镜、局部框选放大、采集点显隐和曲线管理。
-- 支持按图截图，并统一汇总多页、多图、多曲线数据。
-- 支持每页独立的 50 步撤销/恢复，以及 `Ctrl+Z` / `Ctrl+Shift+Z`。
-- 支持自包含 `.plotdigitizer` 项目文件、SHA-256 校验和 IndexedDB 自动恢复。
-- 默认导出 v2.1 长表 CSV/XLSX，并保留手动点、曲线控制点、插值点和自动追踪点的质量标记。
-- XLSX 固定包含 `Data`、`Plots`、`Evidence`、`Project` 四个 sheet，便于按图复核校准、点数和风险状态。
-- ZIP 固定包含 canonical CSV/XLSX、逐图 XLSX、截图、PPT 摘要、manifest 和 `evidence/evidence_report.json`。
+[**Try online**](https://yueqiandesedianzi.github.io/plot-digitizer/) · [Windows v2.1.0](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0) · [Quick start](#digitize-a-figure) · [Docs](QUICKSTART.md) · [简体中文](README.zh-CN.md)
 
-## 安装
+## Try a synthetic spectrum
 
-Windows 用户可在 GitHub 仓库的 **Releases** 页面下载对应版本安装包。
+**15-second walkthrough** · Import → Calibrate → Trace and review → Export
 
-当前安装包未进行商业代码签名。Windows SmartScreen 如显示未知发布者，请先核对 Release 页面提供的 SHA-256，再决定是否运行。
+![Short recording of axis calibration, color-assisted curve tracing, review, and data export](docs/media/plotdigitizer-quick-demo.gif)
 
-## 基本流程
+[Full 34-second demo (GIF)](docs/media/plotdigitizer-demo.gif) · [Download full MP4](docs/media/plotdigitizer-demo.mp4?raw=true) · [Original WebM](docs/media/plotdigitizer-demo.webm) · [Example guide](QUICKSTART.md#合成吸收光谱示例)
 
-1. 导入图片或 PDF。
-2. 框选图区并调整 X1/X2、Y1/Y2 校准线，输入真实坐标值和轴标题。
-3. 新建图/坐标组，选择单点采集或曲线采集。
-4. 双击图像采集数据；曲线模式可调整插值方式、输出点数或执行自动追踪。
-5. 保存 `.plotdigitizer` 项目；若异常退出，下一次启动可选择恢复本地快照。
-6. 为图保存截图，在导出确认中选择页面、图、曲线和单点名称。
-7. 导出 v2.1 CSV/XLSX，或生成包含 canonical 数据、逐图工作簿、截图、PPT 摘要和 evidence report 的 ZIP。
+In the online app, choose **查看采集结果** (View digitized result) to open a finished project, or **加载合成示例** (Load synthetic example) to trace the source image. Set linear axes to X = 400–800 nm and Y = 0–1.2 absorbance. Place the trace seed near 480 nm on the left shoulder of the first peak. The bundled digitized CSV contains 500 interpolated samples for comparison with the reference values used to generate the synthetic curve.
 
-校准跨度小于 2 px、端点值相同、对数真实数非正或自定义公式非法/非单调时，采点和导出会被阻止。框外采点允许外推，但会标记为 `outside-calibration`。
+[Source figure](public/examples/synthetic-spectrum.png) · [Saved project](public/examples/synthetic-spectrum.plotdigitizer) · [Digitized CSV](public/examples/synthetic-spectrum-extracted.csv) · [Reference CSV](public/examples/synthetic-spectrum-reference.csv)
 
-## 证据链导出
+With known calibration and seed points, tracing on 48 synthetic PNGs with single curves or contrasting-color crossings had at most 2.99% NRMSE. Errors were higher for the same-color crossing and compressed JPEG. [Benchmark and its limits](#benchmark)
 
-v2.2 新增证据优先的导出层，不改变 canonical 数据表的 v2.1 schema，而是在 ZIP 和 XLSX 中补充可复核元数据：
+## Why PlotDigitizer?
 
-- `evidence/evidence_report.json`：记录源文件信息、页面/图区域、坐标轴、校准问题、数据点数、质量标记统计和每张图的 `accepted` / `needs_review` / `invalid` 状态。
-- `Evidence` sheet：把每张图的证据摘要展开成表格，方便在 Excel 中筛选需要复核的图。
-- `quality_flags`：导出行会标记 `manual-point`、`curve-control`、`curve-interpolated`、`auto-traced`、`low-confidence`、`needs-review`、`outside-calibration` 等来源和风险信息。
+- **Multi-page PDFs and multiple plots.** Navigate source pages and keep a separate plot group for each set of axes.
+- **Curve digitization you can review.** Calibrate linear, logarithmic, or formula-based axes. Collect points manually or inspect color-assisted trace candidates before accepting them.
+- **Traceable research data.** Keep page, plot, series, axis settings, and quality flags alongside numerical values in the export. Save the source, calibration, and digitized points in a project you can reopen.
+- **Local-first processing.** Process figures in your browser or in the offline Windows desktop app.
 
-自动追踪仍然是候选辅助流程。接受候选点后，点会标记为 `auto-traced`；当追踪置信度低于阈值时，会额外标记 `low-confidence` 和 `needs-review`，用于后续人工检查。
+The graph digitizer supports workflows such as extracting data from stress–strain curves, absorption spectra, thermogravimetry, and relaxation curves. The benchmark uses synthetic examples of each. The app reconstructs values from plotted figures. Keep the source figure and calibration with any values you use in quantitative research.
 
-`legacy-v2.0` 导出仅用于一个版本周期内的兼容迁移，已弃用，并计划在后续版本移除。选择 legacy 打包时，legacy 文件会附加到 ZIP，不会替代 canonical v2.1 数据。
+## Get PlotDigitizer
 
-## 本地开发
+| Option | Start here |
+| --- | --- |
+| Browser | [Open the app](https://yueqiandesedianzi.github.io/plot-digitizer/). Runs directly in your browser. The interface uses Simplified Chinese. |
+| Windows 10/11 x64 | [v2.1.0 installer](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/PlotDigitizer.Setup.2.1.0.exe) · [SHA-256 checksum](https://github.com/YueQiandesedianzi/plot-digitizer/releases/download/v2.1.0/plotdigitizer-v2.1.0-sha256.txt) · [Release notes](https://github.com/YueQiandesedianzi/plot-digitizer/releases/tag/v2.1.0). Runs offline. |
+| From source | [Development setup](#development) |
 
-环境要求：Node.js 22.x、npm 10 或更高版本。
+The Windows installer is unsigned, so SmartScreen may show an unknown publisher message. Compare the result below with the release checksum before running the installer.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\PlotDigitizer.Setup.2.1.0.exe
+```
+
+## Digitize a figure
+
+1. **Import a figure.** Open a PNG, JPEG, WebP, GIF, BMP, or PDF. For a PDF, navigate to the page with the plot. Create a separate plot group for each set of axes.
+2. **Calibrate.** Drag `X1`, `X2`, `Y1`, and `Y2` onto known ticks and enter their values. Choose a linear, logarithmic, or formula-based scale, then click **确认校准 & 开始采集** (Start digitizing).
+3. **Trace and review.** Double-click to collect individual points or add curve control points. For color-assisted tracing, place a seed on the target line, click **颜色补点** (Trace by color), and review the overlay before clicking **确认加入** (Accept points). Use linear or cubic spline interpolation to generate sampled curves when appropriate.
+4. **Save and export.** Click **保存项目** (Save project) to keep the source and calibration together. In **导出** (Export), pick the current page or all pages and check the data to include in CSV, XLSX, or JSON. Use **打包导出全部页数据 + 截图** to bundle checked items across pages.
+
+![Actual calibration, tracing, and exported values from the synthetic absorption spectrum](docs/images/workflow-preview.webp)
+
+Before quantitative analysis, check the calibration against the original ticks and compare the extracted curve with visible peaks, crossings, and endpoints. [Detailed quick start](QUICKSTART.md)
+
+## Data and project files
+
+| Output | Contents |
+| --- | --- |
+| CSV, Excel (XLSX), JSON | v2.1 long-form records with page, plot, series, axis settings, and quality flags. The v2.2 source adds an `Evidence` sheet alongside `Data`, `Plots`, and `Project`. |
+| ZIP | v2.1 datasets, per-plot workbooks, saved screenshots, a PowerPoint summary, and a `manifest.json` file listing the contents, plus `evidence/evidence_report.json` in v2.2. |
+| `.plotdigitizer` | A reopenable project with the source file, calibration, and digitized points. The app verifies the embedded source’s SHA-256 hash when reopening. |
+
+![Data provenance from source page through plot and series to long-form rows, data types, and quality flags](docs/images/dataset-provenance.svg)
+
+Trace a row back through its source `page`, `plot_id`, and `series_id`. The `data_type` field distinguishes standalone digitized points (`point`), curve control points (`curve_control`), and generated samples (`curve_interpolated`). The `outside-calibration` quality flag marks points outside calibration bounds. In v2.2, provenance flags distinguish manual points, curve controls, interpolated samples, and assisted-trace points; low-confidence traces are marked for review. The evidence report records calibration issues, point counts and per-plot review status without changing the canonical v2.1 columns. Windows v2.1.0 retains `legacy-v2.0` for CSV and XLSX compatibility. [Export specification](docs/export-data.md) · [JSON Schema](docs/dataset-v2.1.schema.json)
+
+## Benchmark
+
+The published Chromium 149 benchmark measures color-assisted tracing on 50 synthetic raster plots with known calibration and seed points. NRMSE is the normalized root mean square error on covered positions.
+
+| Cases | Coverage | NRMSE |
+| --- | --- | --- |
+| 48 PNGs with one curve or a contrasting-color crossing | ≥98.0% | 0.09–2.99% |
+| Same-color crossing | ≥98.0% | 22.91% |
+| Compressed JPEG | ≥98.0% | 37.95% |
+
+High coverage can coexist with a poor trace. The benchmark measures assisted tracing on synthetic figures. Its scope excludes PDF rendering, axis detection, seed selection, and published figures. After installing dependencies and Playwright Chromium, run `npm run benchmark` to reproduce it. [Methods, fixtures, and metrics](benchmarks/README.md)
+
+## Data handling and limitations
+
+Imported files are processed locally in the browser or desktop app. Browser recovery keeps the most recent unsaved snapshot in that browser's site data. A saved `.plotdigitizer` file embeds the source, so only share a project if you can share the original figure or PDF.
+
+Low contrast, similar colors, overlapping curves, JPEG compression, and inaccurate calibration can cause errors. Inspect recovered values before training models or reporting scientific conclusions.
+
+## Development
+
+Requires Node.js 22.x and npm 10 or later.
 
 ```bash
+git clone https://github.com/YueQiandesedianzi/plot-digitizer.git
+cd plot-digitizer
 npm ci
 npm run dev
 ```
 
-常用检查和构建命令：
+Open the local address printed by Vite.
 
-```bash
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run test:integration
-npm run test:e2e
-npm run build
-npm run electron:dev
-npm run test:electron
-npm run electron:build
-```
+<details>
+<summary>Tests, benchmark, and build commands</summary>
 
-## 项目结构
+| Task | Command |
+| --- | --- |
+| Lint and type-check | `npm run lint` and `npm run typecheck` |
+| Unit and integration tests | `npm test` |
+| Browser end-to-end tests with Google Chrome | `npm run test:e2e` |
+| Reproduce the synthetic benchmark | `npx playwright install chromium` and `npm run benchmark` |
+| Build and preview the browser app | `npm run build` and `npm run preview` |
+| Build and open the desktop app | `npm run build` and `npm run electron:dev` |
+| Test the desktop app after building | `npm run test:electron` |
+| Verify packaging without making an installer | `npm run electron:pack:check` |
+| Build a Windows installer | `npm run electron:build` |
 
-```text
-src/
-  components/        React 界面组件
-  domain/            导出领域模型与数据整形
-  hooks/             图片加载、校准与画布交互
-  services/          项目、恢复、导入与导出服务
-  store/             Zustand 应用状态
-  utils/             坐标、插值、PDF、追踪与截图工具
-  App.tsx             应用入口组件
-electron/
-  main.js             Electron 主进程
-  preload.js          安全项目文件桥接
-```
+The browser build uses relative asset paths and ships its own PDF worker. The public demo serves built files from `gh-pages`. The repository also provides a manual [GitHub Pages Actions workflow](.github/workflows/pages.yml).
 
-## 技术栈
+</details>
 
-- React 18、TypeScript、Vite、Tailwind CSS
-- Zustand、pdf.js、SheetJS、JSZip、PptxGenJS
-- Electron、electron-builder
+## Report a problem
 
-## 已知限制
-
-- 自动追踪依赖图像中曲线颜色与背景的差异，低对比度、交叉或严重压缩的曲线仍需人工校正。
-- 当前坐标校准以每个图/坐标组的四条边界线为基础。
-- Windows 安装包暂未进行代码签名。
+Include your browser or Windows version, steps to reproduce the problem, and what happened. A small shareable figure or a synthetic example helps reproduce digitization issues. [Open an issue](https://github.com/YueQiandesedianzi/plot-digitizer/issues/new) · [Changelog](CHANGELOG.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). If PlotDigitizer helps your research, consider starring the repository or sharing a reproducible example.

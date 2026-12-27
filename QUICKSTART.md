@@ -1,157 +1,54 @@
-# PlotDigitizer 快速开始指南
+# PlotDigitizer 快速开始
 
-## 🚀 项目简介
+[在线体验](https://yueqiandesedianzi.github.io/plot-digitizer/) · [项目介绍](README.zh-CN.md) · [数据格式](docs/export-data.md)
 
-PlotDigitizer 是一个功能强大的曲线数据提取工具，支持从图片和 PDF 中提取数据点，支持导出为 CSV 或 Excel 格式。
+## 选择启动方式
 
-### 核心特性
-- ✅ 支持图片格式 (PNG, JPG, BMP, TIFF)
-- ✅ 支持 PDF 文件解析
-- ✅ 4 点坐标校准
-- ✅ 手动打点提取数据
-- ✅ 放大镜辅助精确定位
-- ✅ CSV/Excel 导出
-- ✅ 组件化架构，TypeScript 开发
+- **在线体验。** 在浏览器中打开网页，可直接导入自己的文件或选用内置示例。[浏览器版](https://yueqiandesedianzi.github.io/plot-digitizer/)
+- **Windows 安装包。** 在 [GitHub Releases](https://github.com/YueQiandesedianzi/plot-digitizer/releases/latest) 下载安装包。安装包尚未签名，可使用发布页中的 SHA-256 校验文件完整性。本文操作以当前源码为准，安装包的功能以该版本的发布说明为准。
+- **从源码运行。** 使用 Node.js 22.x、npm 10 或更新版本按下方命令启动。应用在本机处理文件，PDF worker 随应用打包。
 
----
+### 从源码启动
 
-## 📦 环境准备
-
-### 1. 安装 Node.js
-确保你的电脑上已安装 Node.js (推荐 v18 或更高版本)
 ```bash
-node -v
-```
-
-### 2. 安装依赖
-在项目根目录下运行：
-```bash
-npm install
-```
-
----
-
-## 🎯 快速启动
-
-### 开发模式 (Web)
-```bash
+git clone https://github.com/YueQiandesedianzi/plot-digitizer.git
+cd plot-digitizer
+npm ci
 npm run dev
 ```
-然后打开浏览器访问显示的链接 (通常是 http://localhost:5173)
 
-### Electron 桌面端
+打开终端中显示的 Vite 地址。要在 Windows 上运行本地构建的桌面版，执行以下命令。
+
 ```bash
-# 先构建项目
 npm run build
-
-# 然后启动 Electron
 npm run electron:dev
 ```
 
----
+## 合成吸收光谱示例
 
-## 📖 使用说明
+在线版中选择**查看采集结果**可打开已完成的示例。也可下载 `.plotdigitizer` 文件，在应用中点击**打开项目**。[示例项目](public/examples/synthetic-spectrum.plotdigitizer)
 
-### 第一步：导入文件
-1. 点击右上角的 "导入图片/PDF" 按钮
-2. 选择你需要提取数据的图表文件
-3. 如果是 PDF 文件，可以使用页码导航选择不同页面
+1. 在浏览器空白工作区点击**加载合成示例**，或下载[合成光谱 PNG](public/examples/synthetic-spectrum.png)后选择**导入图片/PDF**。
+2. X、Y 两轴均选择 **LINEAR**。拖动校准线对齐四个边界刻度，然后在右栏输入刻度值。轴标题可填写 `Wavelength (nm)` 和 `Absorbance`。
 
-### 第二步：坐标校准
-1. 拖动蓝色的 X1/X2 线到横坐标的刻度位置
-2. 拖动红色的 Y1/Y2 线到纵坐标的刻度位置
-3. 在右侧面板中输入对应的数值
-4. 可以选择坐标轴类型（线性/对数）
-5. 点击 "确认校准 & 开始打点"
+   | 校准线 | 图中位置 | 刻度值 |
+   | --- | --- | --- |
+   | X1 | 左边界 | 400 |
+   | X2 | 右边界 | 800 |
+   | Y1 | 底边界 | 0 |
+   | Y2 | 顶边界 | 1.2 |
 
-### 第三步：数据采集
-1. 双击图片上的曲线进行打点
-2. 鼠标悬停时会显示放大镜，辅助精确定位
-3. 可以在右侧表格中编辑或删除数据点
-4. 可以修改下一个点的标签
+3. 点击**确认校准 & 开始采集**。选**曲线采集**，在第一个峰的左肩双击取种子点，波长约 480 nm，吸光度约 0.70。点击**颜色补点**后检查候选点是否贴合曲线，再选**确认加入**。也可以在各峰顶、谷底和端点手动双击补点。
+4. 点击**保存项目**保存源图和操作结果。点击**导出**，选择**整条曲线插值点**和 **CSV**，再点**导出文件**。检查 `data_type`、`x_value` 和 `y_value`。参考 CSV 的 `x` 对应波长，`y` 对应吸光度。比较时可对齐相同的 X 值或在参考曲线上插值。[提取结果 CSV](public/examples/synthetic-spectrum-extracted.csv) · [参考数据 CSV](public/examples/synthetic-spectrum-reference.csv)
 
-### 第四步：数据导出
-1. 点击右侧的 "导出" 按钮
-2. 选择导出格式（CSV 或 Excel）
-3. 选择精度和分隔符（CSV）
-4. 点击 "导出文件" 或 "复制到剪贴板"
+## 处理多页 PDF
 
----
+1. **导入图片/PDF**后，用顶栏页码切换页面。支持 PNG、JPEG、WebP、GIF、BMP 和多页 PDF。
+2. 一个页面有多张图时，在采集面板点**新图**，为每个图独立校准。需要校准辅助时选**框选识别**，再手动比对并调整四条校准线。可用线性、对数/自然对数或公式坐标。
+3. 用**单点采集**记录散点或特征值，用**曲线采集**添加控制点。每条曲线至少需要两个控制点才能生成插值。**截图**将当前图的截图保存在项目里，供 ZIP 导出使用。
+4. 单独导出文件前，在确认窗口核对页面、图、曲线和数据范围。需要同时交付所有页面的数据、已保存的截图、PowerPoint 摘要和 `manifest.json` 时，点**打包导出全部页数据 + 截图**生成 ZIP。
 
-## 📁 项目结构
+## 核对数据
 
-```
-PlotDigitizer/
-├── src/
-│   ├── components/           # React 组件
-│   │   ├── Canvas/           # 画布相关组件
-│   │   ├── Sidebar/          # 侧边栏组件
-│   │   ├── DataTable/        # 数据表格组件
-│   │   └── Export/           # 导出对话框
-│   ├── hooks/               # 自定义 React Hooks
-│   ├── store/               # Zustand 状态管理
-│   ├── utils/               # 工具函数
-│   ├── types/               # TypeScript 类型定义
-│   ├── App.tsx              # 主应用组件
-│   ├── main.tsx             # 应用入口
-│   └── index.css            # 样式文件
-├── electron/                # Electron 相关
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
----
-
-## 🔧 开发命令
-
-| 命令 | 说明 |
-|------|------|
-| `npm run dev` | 启动开发服务器 |
-| `npm run build` | 构建生产版本 |
-| `npm run preview` | 预览构建结果 |
-| `npm run lint` | 运行代码检查 |
-| `npm run electron:dev` | 启动 Electron 开发模式 |
-| `npm run electron:build` | 构建 Electron 应用 |
-
----
-
-## 📝 技术栈
-
-- **React 18** - UI 框架
-- **TypeScript** - 类型安全
-- **Vite** - 构建工具
-- **Tailwind CSS** - 样式框架
-- **Zustand** - 状态管理
-- **XLSX** - Excel 文件处理
-- **pdf.js** - PDF 解析
-- **Electron** - 桌面应用
-
----
-
-## 🐛 常见问题
-
-### PDF 文件无法加载？
-- 确保网络连接正常（需要从 CDN 加载 PDF worker）
-- 尝试将 PDF 转换为图片格式再导入
-
-### 导出的坐标不准确？
-- 确保校准线完全对齐图表刻度
-- 使用放大镜辅助精确定位
-
-### Electron 模式无法启动？
-- 确保先运行 `npm run build` 构建前端代码
-- 检查 Node.js 版本是否兼容
-
----
-
-## 🎉 下一步
-
-完成基础功能的 Phase 1 开发后，未来还会实现：
-- 🔄 自动曲线追踪
-- 📊 多曲线管理
-- ↩️ 撤销/重做
-- 🔍 画布缩放平移
-- 🎨 图像预处理
-
-祝使用愉快！
+- 校准跨度不足、端点相同、对数真实值非正或自定义公式非法或非单调时，应用会阻止采集和导出。范围外的数值可以外推，并标记为 `outside-calibration`。
+- `point` 和 `curve_control` 记录采集或确认的点。`curve_interpolated` 记录插值生成的估计值。用于科研分析前，请按原图核对几处刻度与曲线特征。[数据字段与 ZIP 目录](docs/export-data.md)

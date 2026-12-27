@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" role="img" aria-labelledby="title description">
+  <title id="title">From a source page to long-form rows</title>
+  <desc id="description">A source page is identified by page, a plot by plot_id and a curve series by series_id. Each row contains x_value and y_value. The data_type is point, curve_control or curve_interpolated. The outside-calibration flag is recorded in quality_flags when a point is outside the calibrated bounds.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#4639c9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="760" height="384" rx="18" fill="#edf2fa"/>
+  <g fill="#fff" stroke="#9bacc4" stroke-width="1.5">
+    <rect x="24" y="24" width="206" height="96" rx="10"/>
+    <rect x="277" y="24" width="206" height="96" rx="10"/>
+    <rect x="530" y="24" width="206" height="96" rx="10"/>
+    <rect x="24" y="151" width="712" height="209" rx="10"/>
+  </g>
+  <g fill="none" stroke="#4639c9" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow)">
+    <path d="M 238 72 H 268"/>
+    <path d="M 491 72 H 521"/>
+    <path d="M 633 124 V 144"/>
+  </g>
+  <g fill="#142442" font-family="system-ui, Segoe UI, sans-serif" font-weight="700">
+    <text x="42" y="62" font-size="28">Source page</text>
+    <text x="295" y="62" font-size="28">Plot</text>
+    <text x="548" y="62" font-size="28">Series</text>
+    <text x="42" y="193" font-size="30">Long-form rows</text>
+  </g>
+  <g fill="#3e5271" font-family="Consolas, ui-monospace, monospace" font-size="24">
+    <text x="42" y="95">page</text>
+    <text x="295" y="95">plot_id</text>
+    <text x="548" y="95">series_id</text>
+    <text x="42" y="225">x_value · y_value</text>
+    <text x="42" y="267" font-weight="700" fill="#142442">data_type</text>
+    <text x="42" y="297">point · curve_control · curve_interpolated</text>
+    <text x="42" y="333"><tspan fill="#142442" font-weight="700">quality_flags</tspan><tspan> · e.g. outside-calibration</tspan></text>
+  </g>
+</svg>

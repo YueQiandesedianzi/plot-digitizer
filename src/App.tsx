@@ -22,6 +22,7 @@ import { useImageLoader } from './hooks/useImageLoader';
 import { MainCanvas } from './components/Canvas/MainCanvas';
 import { CalibrationPanel } from './components/Sidebar/CalibrationPanel';
 import { DigitizingPanel } from './components/Sidebar/DigitizingPanel';
+import { WelcomeWorkspace } from './components/Workspace/WelcomeWorkspace';
 import type { TracePoint } from './utils/autoTrace';
 import { detectCalibrationLinesFromRegion } from './utils/axisDetection';
 import { useProjectFiles } from './hooks/useProjectFiles';
@@ -57,6 +58,7 @@ function App() {
     fileInputRef,
     handleFileChange,
     triggerFileUpload,
+    loadImageFile,
     isPdf,
     pdfPageCount,
     currentPdfPage,
@@ -77,6 +79,8 @@ function App() {
   } = useProjectFiles();
   useRecovery(loadProjectBytes);
   const displayError = error ?? projectError;
+  const canLoadExample = ['http:', 'https:'].includes(window.location.protocol);
+  const isWelcome = canLoadExample && !imageData.src && !isLoading;
 
   useEffect(() => {
     const blockWheelDefault = (event: WheelEvent) => {
@@ -145,6 +149,19 @@ function App() {
       setZoomScale('fit');
       setIsRegionZoomMode(false);
     }
+  };
+
+  const loadExample = () => {
+    void loadImageFile(async () => {
+      const name = 'synthetic-spectrum.png';
+      const response = await fetchExample(name);
+      return new File([await response.blob()], name, { type: 'image/png' });
+    });
+  };
+
+  const openExampleProject = () => {
+    const name = 'synthetic-spectrum.plotdigitizer';
+    void loadProjectBytes(name, async () => (await fetchExample(name)).arrayBuffer());
   };
 
   const resetZoom = () => {
@@ -234,7 +251,7 @@ function App() {
     zoomScale === 'fit' ? 'Fit' : `${Math.round(zoomScale * 100)}%`;
 
   return (
-    <div className="flex flex-col h-screen bg-slate-100 text-slate-800 font-sans overflow-hidden">
+    <div className="flex flex-col h-screen h-[100dvh] bg-slate-100 text-slate-800 font-sans overflow-hidden">
       <input
         type="file"
         ref={fileInputRef}
@@ -251,12 +268,14 @@ function App() {
       />
 
       {displayError && (
-        <div className="bg-red-50 border-b border-red-200 p-3 flex items-center justify-between">
+        <div role="alert" className="bg-red-50 border-b border-red-200 p-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <XCircle size={16} className="text-red-500" />
             <span className="text-sm text-red-700">{displayError}</span>
           </div>
           <button
+            type="button"
+            aria-label="关闭提示"
             onClick={() => {
               clearError();
               clearProjectError();
@@ -268,7 +287,7 @@ function App() {
         </div>
       )}
 
-      <header className="flex items-center justify-between px-6 py-3 bg-white border-b border-slate-200 shadow-sm z-20 shrink-0 h-16">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white border-b border-slate-200 shadow-sm z-20 shrink-0 min-h-16 lg:flex-nowrap lg:px-6">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-gradient-to-br from-indigo-600 to-blue-500 rounded-lg text-white shadow-md">
             <Crosshair size={20} />
@@ -277,7 +296,7 @@ function App() {
             <h1 className="text-lg font-bold text-slate-800 tracking-tight">
               PlotDigitizer
             </h1>
-            <p className="text-xs text-slate-500">图表数据提取工具</p>
+            {!isWelcome && <p className="hidden text-xs text-slate-500 sm:block">图表数据提取工具</p>}
           </div>
         </div>
 
@@ -285,14 +304,14 @@ function App() {
           <button
             type="button"
             onClick={() => void openProject()}
-            disabled={isProjectBusy}
+            disabled={isProjectBusy || isLoading}
             className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40"
             title="打开 .plotdigitizer 项目"
           >
             <FolderOpen size={15} />
             打开项目
           </button>
-          <button
+          {(!canLoadExample || imageData.src) && <button
             type="button"
             onClick={() => void saveProject()}
             disabled={!sourceFile || isProjectBusy}
@@ -301,18 +320,18 @@ function App() {
           >
             <Save size={15} />
             保存项目
-          </button>
+          </button>}
         </div>
 
         {(isLoading || isProjectBusy) && (
-          <div className="flex items-center gap-2 text-slate-500">
+          <div role="status" className="flex items-center gap-2 text-slate-500">
             <Loader size={16} className="animate-spin" />
             <span className="text-sm">加载中...</span>
           </div>
         )}
 
         {imageData.src && !isLoading && (
-          <div className="flex items-center bg-slate-100 rounded-full p-1 border border-slate-200">
+          <div className="hidden items-center bg-slate-100 rounded-full p-1 border border-slate-200 lg:flex">
             <div
               className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
                 currentStep === 'calibration'
@@ -370,6 +389,7 @@ function App() {
             <button
               onClick={() => currentPdfPage > 1 && loadPdfPage(currentPdfPage - 1)}
               disabled={currentPdfPage <= 1}
+              aria-label="上一页 PDF"
               className="p-1 hover:bg-slate-200 rounded disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight size={16} className="rotate-180" />
@@ -380,6 +400,7 @@ function App() {
             <button
               onClick={() => currentPdfPage < pdfPageCount && loadPdfPage(currentPdfPage + 1)}
               disabled={currentPdfPage >= pdfPageCount}
+              aria-label="下一页 PDF"
               className="p-1 hover:bg-slate-200 rounded disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight size={16} />
@@ -387,11 +408,11 @@ function App() {
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        {(!canLoadExample || imageData.src) && <div className="flex items-center gap-3">
           {!imageData.src ? (
             <button
               onClick={triggerFileUpload}
-              disabled={isLoading}
+              disabled={isLoading || isProjectBusy}
               className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg shadow-md hover:shadow-lg font-medium text-sm transition-all active:scale-[0.98]"
             >
               {isLoading ? <Loader size={16} className="animate-spin" /> : <Upload size={16} />}
@@ -401,7 +422,7 @@ function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={triggerFileUpload}
-                disabled={isLoading}
+                disabled={isLoading || isProjectBusy}
                 className="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-600 rounded-md transition-colors text-xs font-semibold"
               >
                 <RefreshCw size={14} />
@@ -417,14 +438,21 @@ function App() {
               </button>
             </div>
           )}
-        </div>
+        </div>}
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
+      {isWelcome ? (
+        <WelcomeWorkspace
+          disabled={isProjectBusy}
+          onImport={triggerFileUpload}
+          onLoadImage={loadExample}
+          onOpenExample={openExampleProject}
+        />
+      ) : <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         <div className="flex-1 bg-slate-200/60 relative overflow-hidden flex flex-col">
           <div ref={scrollContainerRef} className="flex-1 relative overflow-auto select-none">
             <div
-              className={`min-w-full min-h-full flex p-8 ${
+              className={`min-w-full min-h-full flex p-3 sm:p-8 ${
                 zoomScale === 'fit'
                   ? 'items-center justify-center'
                   : 'items-start justify-start'
@@ -441,7 +469,6 @@ function App() {
                 <h3 className="text-lg font-bold text-slate-700 mb-2">
                   请先导入图片或 PDF
                 </h3>
-                <p className="text-slate-500 mb-6">点击右上角按钮开始</p>
                 <p className="text-xs text-slate-400">
                   支持 PNG, JPG, BMP, PDF 等格式
                 </p>
@@ -463,22 +490,22 @@ function App() {
             <span className="flex items-center gap-2">
               {imageData.src &&
                 (currentStep === 'calibration' ? (
-                  <span className="text-orange-500 flex items-center gap-1">
+                  <span className="hidden items-center gap-1 text-orange-500 sm:flex">
                     <AlertCircle size={12} />
                     请先完成校准
                   </span>
                 ) : (
-                  <span className="text-green-600 flex items-center gap-1">
+                  <span className="hidden items-center gap-1 text-green-600 sm:flex">
                     <CheckCircle size={12} />
                     双击图片采集当前模式的数据
                   </span>
                 ))}
             </span>
             {imageData.name && (
-              <span className="truncate max-w-md">{imageData.name}</span>
+              <span className="min-w-0 truncate max-w-md">{imageData.name}</span>
             )}
             {imageData.src && (
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   onClick={resetZoom}
                   className="p-1 rounded hover:bg-slate-100 text-slate-500"
@@ -507,7 +534,7 @@ function App() {
         </div>
 
         {imageData.src && !isLoading && (
-          <div className="w-[400px] bg-white border-l border-slate-200 flex flex-col shrink-0 z-10 shadow-xl relative transition-all duration-300">
+          <div className="relative z-10 flex h-[53%] w-full shrink-0 flex-col overflow-y-auto border-t border-slate-200 bg-white shadow-xl md:h-auto md:w-[min(400px,42vw)] md:border-l md:border-t-0">
             {currentStep === 'calibration' ? (
               <CalibrationPanel
                 isBoxDetectMode={isCalibrationBoxMode}
@@ -524,9 +551,15 @@ function App() {
             )}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
+}
+
+async function fetchExample(name: string): Promise<Response> {
+  const response = await fetch(`${import.meta.env.BASE_URL}examples/${name}`);
+  if (!response.ok) throw new Error('示例加载失败，请重试。');
+  return response;
 }
 
 export default App;

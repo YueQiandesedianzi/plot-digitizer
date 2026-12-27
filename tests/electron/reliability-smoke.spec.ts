@@ -10,7 +10,7 @@ test('Electron: secure native save/open bridge completes the reliability flow', 
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'plotdigitizer-'));
   const projectPath = path.join(temporaryDirectory, 'electron-flow.plotdigitizer');
   const application = await electron.launch({
-    args: ['.'],
+    args: ['.', `--user-data-dir=${path.join(temporaryDirectory, 'profile')}`],
     env: { ...process.env, PLOT_DIGITIZER_E2E: '1', NODE_ENV: 'production' }
   });
 

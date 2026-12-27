@@ -15,7 +15,7 @@ import { calculateRealValue } from '../utils/coordinate';
 import { preparePdfPage, prepareSource } from './sourceLoader';
 
 export const PROJECT_EXTENSION = '.plotdigitizer';
-export const PROJECT_APP_VERSION = '2.1.0';
+export const PROJECT_APP_VERSION = '2.2.0';
 
 export interface SerializedProject {
   bytes: ArrayBuffer;
@@ -200,7 +200,7 @@ export async function sha256Hex(input: Uint8Array): Promise<string> {
   }
   const digest = await globalThis.crypto.subtle.digest(
     'SHA-256',
-    Uint8Array.from(input).buffer
+    Uint8Array.from(input)
   );
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -410,7 +410,10 @@ function recalculatePlot(plot: PlotRegion): PlotRegion {
           ...point,
           realX: result.realX,
           realY: result.realY,
-          qualityFlags: result.qualityFlags
+          qualityFlags: [...new Set([
+            ...(point.qualityFlags ?? []).filter((flag) => flag !== 'outside-calibration'),
+            ...result.qualityFlags
+          ])]
         } as T)
       : point;
   };
